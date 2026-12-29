@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf8">
+<title>岁笺 · 把这一年，写成诗</title>
+<meta name="description" content="从微信聊天、Codex 记录或日常片段中，写下一份年度报告与一首诗。">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="scape" aria-hidden="true"><img id="hills" src="assets/landscape.png" alt=""></div>
+<header class="masthead">
+  <div class="brand"><img src="assets/mark.svg" alt="" width="46" height="43"><span>岁笺</span></div>
+  <nav>
+    <button data-action="library"><i data-icon="book"></i>我的文集</button>
+    <span></span>
+    <button data-action="guide"><i data-icon="help"></i>使用指南</button>
+  </nav>
+</header>
+<main>
+  <section id="compose">
+    <div class="heading">
+      <h1>把这一年，写成诗<span class="seal" aria-hidden="true">岁末</span></h1>
+      <p>写下几段回忆，或导入聊天记录<b>，</b><span>生成你的年度报告与诗</span></p>
+    </div>
+    <div class="panel" id="panel">
+      <div class="modes" role="group" aria-label="报告类型">
+        <button data-mode="life" aria-pressed="true"><i data-icon="feather"></i>随手写</button>
+        <button data-mode="wechat" aria-pressed="false"><i data-icon="wechat"></i>微信版</button>
+        <button data-mode="codex" aria-pressed="false"><i data-icon="code"></i>Codex 版</button>
+        <button data-mode="custom" aria-pressed="false"><i data-icon="grid"></i>自定义</button>
+      </div>
+      <div id="context" hidden>
+        <label id="topicRow" hidden>报告主题<input type="text" id="topic" placeholder="例如，徒步、读书、与猫的日常" maxlength="18" autocomplete="off"></label>
+        <p id="hint"></p>
+      </div>
+      <div id="pad">
+        <textarea spellcheck="false" autocomplete="off" aria-label="年度回忆或聊天记录" id="words" placeholder="这一年，有哪些瞬间让你念念不忘？&#10;比如，第一次独自去看海，搬进了有阳光的房间……"></textarea>
+        <div id="files" hidden></div>
+        <div class="tools">
+          <input type="file" multiple hidden id="picker" accept=".txt,.md,.csv,.json,.jsonl,.ndjson,.log">
+          <button data-action="import"><i data-icon="clip"></i>导入文件</button>
+          <span class="line"></span>
+          <button data-action="sample" id="sample"><i data-icon="bulb"></i>填入示例</button>
+          <button data-action="note" hidden id="note"><i data-icon="bookmark"></i>存为片段</button>
+          <span id="count">0 字</span>
+        </div>
+      </div>
+      <div class="options">
+        <div class="choose"><i data-icon="calendar"></i><select id="year" aria-label="报告年份"></select><i data-icon="down"></i></div>
+        <div class="choose"><i data-icon="pen"></i><select id="style" aria-label="诗歌风格">
+          <option value="free">现代诗</option><option value="classic">五言短诗</option><option value="three">三行诗</option>
+        </select><i data-icon="down"></i></div>
+        <button class="primary" id="make" data-action="make"><i data-icon="stars"></i>生成年度报告</button>
+      </div>
+      <div id="drop" hidden>松开以导入文本记录</div>
+    </div>
+    <p class="privacy"><i data-icon="lock"></i>所有内容仅在本机处理，不会上传</p>
+  </section>
+  <section id="reader" hidden>
+    <div class="commands">
+      <button data-action="back"><i data-icon="back"></i><span>返回编辑</span></button>
+      <button data-action="save" id="save"></button>
+      <button data-action="poster" class="primary"><i data-icon="download"></i>保存长图</button>
+    </div>
+    <article id="report"></article>
+    <p class="privacy"><i data-icon="lock"></i>仅统计本次提供的内容，分享前请检查个人信息</p>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <header><h2 id="dialogTitle"></h2><button aria-label="关闭" data-action="close" class="close"><i data-icon="x"></i></button></header>
+  <div id="dialogBody"></div>
+</dialog>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
