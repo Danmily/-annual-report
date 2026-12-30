@@ -125,3 +125,28 @@ test('错误文件给出格式提示', () => {
   assert.throws(() => parse('{oops', 'codex', 'broken.jsonl'), /JSON/);
   assert.throws(() => parse('id,name\n1,Tom', 'wechat', 'broken.csv'), /内容/);
 });
+test('现代诗保留三段原话，按输入顺序写到最后一件事', () => {
+  const r = report(
+    '三月，搬进了一间有阳光的屋子。\n八月，我第一次独自去看海。\n十二月，我跑完了人生中第一个十公里。',
+  );
+  assert.match(r.poem.lines, /搬进.*\n.*餐桌[^]*看海[^]*十公里/);
+  assert.doesNotMatch(
+    [r.headline, r.intro, r.poem.title, r.poem.lines].join(' '),
+    /落笔成笺|余响|折痕|纸上的年轮|流年/,
+  );
+  assert.match(poemFor(r, 1).lines, /十公里/);
+});
+test('邀请和一起徒步各有合适的场景', () => {
+  const chat = report('朋友：周末一起去海边吧！', { mode: 'wechat', style: 'three' });
+  assert.match(chat.poem.lines, /盼着/);
+  assert.doesNotMatch(chat.poem.lines, /沙子|浪一来/);
+  const hike = report('和朋友完成了今年第一次徒步。', { mode: 'custom', topic: '周末徒步' });
+  assert.match(hike.poem.lines, /上坡/);
+});
+test('一条记录也可以写三行诗，换一首会得到新句子', () => {
+  const r = report('把旧衣服送给了邻居。', { style: 'three' });
+  assert.equal(r.poem.lines.split('\n').length, 3);
+  assert.match(r.poem.lines, /旧衣服/);
+  assert.doesNotMatch(r.poem.title, /余响/);
+  assert.notEqual(r.poem.lines, poemFor(r, 1).lines);
+});

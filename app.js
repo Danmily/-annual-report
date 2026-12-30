@@ -40,10 +40,10 @@ document.querySelectorAll('i[data-icon]').forEach((el) => (el.innerHTML = svg(el
 const labels = { life: '随手写', wechat: '微信版', codex: 'Codex 版', custom: '自定义' };
 const placeholders = {
   life: $('words').placeholder,
-  wechat:
-    '粘贴你想留下的几段对话，也可以写写你们的故事。\n我：到家了，别等我啦。\n妈妈：锅里还有一碗汤。',
-  codex: '写下和 Codex 一起做过的事，或粘贴任务记录。\n比如，给爷爷做了一个可以听老照片故事的网页……',
-  custom: '写下与这个主题有关的几件事，或导入整理好的记录……',
+  wechat: '贴几条微信消息，或者写写你们聊过的事。\n我：到家了，别等我啦。\n妈妈：锅里还有一碗汤。',
+  codex:
+    '今年和 Codex 一起做了什么？也可以直接粘贴任务记录。\n比如，给爷爷做了一个可以听老照片故事的网页……',
+  custom: '说说和这个主题有关的几件事，也可以导入文件。',
 };
 const nowYear = new Date().getFullYear();
 for (let y = nowYear; y >= 1900; y--) $('year').add(new Option(y + ' 年', y));
@@ -130,13 +130,13 @@ $('modal').addEventListener('click', (e) => {
   }
 });
 const examples = {
-  life: '三月，搬进了一间有阳光的屋子。\n五月，和朋友骑车穿过整座城。\n八月，我第一次独自去看海。\n十月，和妈妈一起种下了一盆薄荷。\n十二月，我跑完了人生中第一个十公里。',
+  life: '三月，搬进了一间有阳光的屋子。\n五月，和朋友骑车逛了大半个城。\n八月，我第一次独自去看海。\n十月，和妈妈一起种了一盆薄荷。\n十二月，我跑完了人生中第一个十公里。',
   wechat:
     '03-08 19:32 妈妈：到家了吗？\n03-08 19:36 我：到啦，你也早点睡。\n06-13 08:21 阿禾：周末一起去海边吧！\n06-13 08:24 我：好呀，这次换我带相机。\n06-15 20:15 阿禾：照片洗好啦，给你留了一份。\n11-22 18:03 妈妈：周末回家吗？\n11-22 18:04 我：回家，想吃你包的饺子了。',
   codex:
     '02-14 帮我做一个给外婆用的大字版相册\n04-19 给每张照片加上一段语音故事\n04-22 修复手机上播放按钮被遮住的问题\n07-11 把常用的整理步骤写成自动化脚本\n10-06 给家里的老照片做一个可搜索的时间轴\n12-01 把这个网页打包成能离线打开的版本',
   custom:
-    '02-25 和朋友完成了今年第一次徒步。\n05-16 第一次在山顶等到日出。\n09-02 走过一段落满松针的山路。\n11-18 背着相机，拍下第一场雪。',
+    '02-25 和朋友完成了今年第一次徒步。\n05-16 第一次在山顶等到日出。\n09-02 山路上落了一地松针。\n11-18 背着相机，拍下第一场雪。',
 };
 function sample() {
   const d = draft();
@@ -144,7 +144,7 @@ function sample() {
   if (d.text.trim() && d.text !== d.example) {
     dialog(
       '清空这些文字？',
-      '<p>只清空当前版本的输入框。导入的文件和文集中的片段会保留。</p>' + actions('clear', '清空文字'),
+      '<p>只清空当前版本的输入框。导入的文件和已保存的片段会保留。</p>' + actions('clear', '清空文字'),
     );
     return;
   }
@@ -154,17 +154,17 @@ function sample() {
     d.example = '';
   } else {
     const example =
-      mode === 'custom' && topic() && topic() !== '徒步手记'
+      mode === 'custom' && topic() && topic() !== '周末徒步'
         ? '春天，我把「' +
           topic() +
-          '」写进了今年的计划。\n夏天，第一次和朋友分享了这件事。\n岁末，我把和「' +
+          '」写进了今年的计划。\n夏天，第一次和朋友分享了这件事。\n年底，我把和「' +
           topic() +
-          '」有关的照片装订成册。'
+          '」有关的照片做成了一本相册。'
         : examples[mode];
     d.example = example.replace(/^(\d\d-\d\d) /gm, year() + '-$1 ');
     if (mode === 'custom' && !topic()) {
-      $('topic').value = '徒步手记';
-      d.sampleTopic = '徒步手记';
+      $('topic').value = '周末徒步';
+      d.sampleTopic = '周末徒步';
     }
     $('words').value = d.example;
   }
@@ -192,13 +192,13 @@ function actions(id, label, extra = '') {
 function guide() {
   dialog(
     '使用指南',
-    '<h3>从一句话开始</h3><p>挑一个版本，写下几件小事，选好年份和诗体。随手写与自定义按换行或句末标点分段。点击「填入示例」可以先试读。</p>' +
+    '<h3>从一句话开始</h3><p>选个版本，写几件小事，再选年份和喜欢的诗歌风格。随手写与自定义按换行或句末标点分段。点击「填入示例」可以先看看效果。</p>' +
       '<h3>微信记录怎么导入？</h3><p>挑几段有意义的聊天，逐条复制到输入框即可。也可以手写「妈妈：到家了吗」。有日期时，建议每条一行，例如「' +
       year() +
       '-03-12 19:30 我：到啦」。无法直接读取微信数据库、备份、截图、语音或图片。</p>' +
       '<h3>Codex 和其他文本</h3><p>粘贴任务描述，或导入含用户消息的 Codex 会话 JSONL。可选 TXT、MD、LOG、CSV、JSON 或 JSONL，单文件不超过 12 MB，单个版本合计 24 MB。CSV 首行可用「时间,昵称,内容」，JSON 可用带 time、sender、content 字段的对象数组。</p>' +
-      '<h3>报告怎样生成？</h3><p>只统计所选年份和未标年份的文字。字数含标点、忽略空白。程序在本机提取词语和代表性片段，按意象与诗体组合预写诗行。诗中的想象不作为事实统计。可以换一首，也可以亲自改诗。</p>' +
-      '<h3>留住这一年的片段</h3><p>写完点「存为片段」，年底再从「我的文集」加入输入框。只有主动保存的片段和报告会留在当前浏览器，不会同步。清除浏览器数据可能会丢失文集，请另存重要内容。分享长图前请检查摘录和诗句。</p>',
+      '<h3>报告怎样生成？</h3><p>只统计所选年份和未标年份的文字。字数含标点、忽略空白。小诗会用到你的原话，也会根据内容搭配预先写好的句子。诗里想象的细节不会计入统计。你可以换一首，也可以自己改。</p>' +
+      '<h3>留住这一年的片段</h3><p>写完点「存为片段」，年底再从「我的记录」加入输入框。只有主动保存的片段和报告会留在当前浏览器，不会同步。清除浏览器数据可能会丢失这些记录，请另存重要内容。分享长图前请检查摘录和诗句。</p>',
   );
 }
 async function importFiles(files) {
@@ -360,7 +360,7 @@ function showReport(top = true) {
   document.body.classList.add('reading');
   const r = current,
     esc = escapeText;
-  $('save').innerHTML = icon(r.id ? 'check' : 'bookmark') + (r.id ? '已存入文集' : '存入文集');
+  $('save').innerHTML = icon(r.id ? 'check' : 'bookmark') + (r.id ? '已保存' : '保存年报');
   $('report').innerHTML =
     '<p class="eyebrow">' +
     r.year +
@@ -388,7 +388,7 @@ function showReport(top = true) {
     '复制诗歌</button></div>' +
     monthChart(r.monthly) +
     '<section class="memories"><h3>' +
-    { life: '这一年的片段', wechat: '对话摘录', codex: '任务摘录', custom: '手记摘录' }[r.mode] +
+    { life: '这一年的片段', wechat: '对话摘录', codex: '任务摘录', custom: '相关片段' }[r.mode] +
     '</h3>' +
     r.highlights
       .map(
@@ -429,8 +429,8 @@ function renew() {
 }
 function edit() {
   dialog(
-    '修改诗稿',
-    '<label for="verseName">诗题</label><input type="text" id="verseName" maxlength="30"><label for="verse">正文</label><textarea id="verse" rows="9" maxlength="700"></textarea>' +
+    '改一改这首诗',
+    '<label for="verseName">标题</label><input type="text" id="verseName" maxlength="30"><label for="verse">正文</label><textarea id="verse" rows="9" maxlength="700"></textarea>' +
       actions('apply', '完成'),
   );
   $('verseName').value = current.poem.title;
@@ -439,7 +439,7 @@ function edit() {
 function applyPoem() {
   const title = $('verseName').value.trim(),
     lines = $('verse').value.trim();
-  if (!title || !lines) return message('请填好诗题和正文');
+  if (!title || !lines) return message('请填好标题和正文');
   if (lines.split('\n').length > 20) return message('为保证长图清晰，请把诗稿控制在 20 行以内');
   current.poem = { title, lines };
   delete current.id;
@@ -474,9 +474,9 @@ function saveNote() {
   if (!text) return;
   const data = db();
   if (data.notes.some((n) => n.text === text && n.year === year() && n.mode === mode))
-    return message('这段文字已经在文集里了');
+    return message('这段话已经保存过了');
   data.notes.unshift({ id: uid(), year: year(), mode, topic: mode === 'custom' ? topic() : '', text });
-  if (persist(data)) message('已存入「我的文集」的片段中');
+  if (persist(data)) message('已存入「我的记录」的片段中');
 }
 function saveReport() {
   if (current.id) {
@@ -489,7 +489,7 @@ function saveReport() {
   if (persist(data)) {
     current.id = id;
     showReport(false);
-    message('年报已保存在本机文集');
+    message('年报已保存到「我的记录」');
   }
 }
 let libTab = 'reports',
@@ -513,7 +513,7 @@ function library(tab = 'reports') {
     html +=
       '<div class="empty">' +
       (reports
-        ? '生成年度报告后，点击「存入文集」即可在这里重读。'
+        ? '生成年度报告后，点击「保存年报」即可在这里重读。'
         : '写下几句回忆后，点击「存为片段」即可在这里汇总。') +
       '</div>';
   else {
@@ -543,7 +543,7 @@ function library(tab = 'reports') {
         '</button></div></div>';
     }
   }
-  dialog('我的文集', html);
+  dialog('我的记录', html);
 }
 function appendNotes(notes) {
   if (!notes.length) return message(year() + ' 年还没有保存的片段');
@@ -575,7 +575,7 @@ function deleteItem() {
   if (persist(data)) {
     if (current?.id === pendingDelete) {
       delete current.id;
-      $('save').innerHTML = icon('bookmark') + '存入文集';
+      $('save').innerHTML = icon('bookmark') + '保存年报';
     }
     library(libTab);
   }
@@ -811,7 +811,7 @@ document.addEventListener('click', async (e) => {
     } else if (open) openSaved(open);
     else if (del) {
       pendingDelete = del;
-      dialog('从文集删除？', '<p>删除后无法恢复这份本机记录。</p>' + actions('remove', '确认删除'));
+      dialog('删除这条记录？', '<p>删除后无法恢复这份本机记录。</p>' + actions('remove', '确认删除'));
     } else if (tasks[action]) await tasks[action]();
   } catch (err) {
     if (err.name === 'SecurityError' || err.name === 'QuotaExceededError')
